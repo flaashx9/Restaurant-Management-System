@@ -4,6 +4,7 @@ from django.urls import path
 from core.views import (home_view, 
                         menu_view, 
                         cart_view,
+                        order_view,
                         )
 from django.conf import settings
 from django.conf.urls.static import static
@@ -11,8 +12,9 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home_view, name='home'),
-    path('menu/', menu_view, name='menu_view'),
+    path('menu/tables/<table_id>', menu_view, name='menu_view'),
     path('cart/', cart_view, name='cart'),
+    path('order/', order_view, name='order')
 ]
 
 if settings.DEBUG:

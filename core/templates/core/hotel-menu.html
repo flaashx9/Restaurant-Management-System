@@ -69,6 +69,7 @@
             type="button"
             data-name="{{ item.name }}"
             data-price="{{ item.price }}"
+            data-id="{{ item.id }}"
             class="add-to-cart flex items-center gap-1 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl transition-all duration-200 whitespace-nowrap"
           >
             <span class="button-icon">+</span>
@@ -106,22 +107,27 @@
     // Run it immediately when page loads
     updateCartBadge();
 
+    // Set table id once safely
+    localStorage.setItem("table_id", "{{ table_id }}");
+
     // 2. Handle "Add to Cart" click events
     addButtons.forEach((button) => {
       button.addEventListener("click", function () {
+        const id = this.dataset.id;    
         const name = this.dataset.name;
         const price = this.dataset.price;
 
         // Get existing cart
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-        // Check if item already exists
-        const existingItem = cart.find((item) => item.name === name);
+        // Check if item already exists by ID
+        const existingItem = cart.find((item) => item.id === id);
 
         if (existingItem) {
           existingItem.quantity += 1;
         } else {
           cart.push({
+            id: id,                     
             name: name,
             price: price,
             quantity: 1,
@@ -165,5 +171,4 @@
     });
   });
 </script>
-
 {% endblock content %}
