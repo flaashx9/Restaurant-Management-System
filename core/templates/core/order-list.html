@@ -28,8 +28,8 @@
         {% for order in orders %}
 
         <!-- Individual Order Card -->
-        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
+        <div class="order-card bg-white border border-gray-200 rounded-xl overflow-hidden transition-all duration-300"
+            data-status-url="{% url 'order-status-api' order.id %}">
             <!-- Order Header -->
             <div class="px-6 py-4 bg-gray-50 border-b border-gray-200
                         flex flex-wrap justify-between items-center gap-3">
@@ -45,38 +45,19 @@
                 </div>
 
                 <!-- Order Status -->
-                <div>
-                    {% if order.status == 'completed' %}
-                        <span class="px-3 py-1 text-xs font-semibold
-                                     rounded-full bg-green-100 text-green-700">
-                            Completed
-                        </span>
+                <span class="order-status px-3 py-1 text-xs font-semibold rounded-full transition-all duration-300
+                    {% if order.status == 'P' %}
+                        bg-yellow-100 text-yellow-700
+                    {% elif order.status == 'R' %}
+                        bg-blue-100 text-blue-700
+                    {% elif order.status == 'S' %}
+                        bg-green-100 text-green-700
+                    {% endif %}"
+                    data-status="{{ order.status }}">
 
-                    {% elif order.status == 'pending' %}
-                        <span class="px-3 py-1 text-xs font-semibold
-                                     rounded-full bg-yellow-100 text-yellow-700">
-                            Pending
-                        </span>
+                    {{ order.get_status_display }}
 
-                    {% elif order.status == 'processing' %}
-                        <span class="px-3 py-1 text-xs font-semibold
-                                     rounded-full bg-blue-100 text-blue-700">
-                            Processing
-                        </span>
-
-                    {% elif order.status == 'cancelled' %}
-                        <span class="px-3 py-1 text-xs font-semibold
-                                     rounded-full bg-red-100 text-red-700">
-                            Cancelled
-                        </span>
-
-                    {% else %}
-                        <span class="px-3 py-1 text-xs font-semibold
-                                     rounded-full bg-gray-100 text-gray-600">
-                            {{ order.status|title }}
-                        </span>
-                    {% endif %}
-                </div>
+                </span>
 
             </div>
 
@@ -169,6 +150,83 @@
 </section> 
 
 
+<script>
+
+    // Function to update the status of all orders
+    async function updateOrderStatuses() {
+
+        const orders = document.querySelectorAll('.order-card');
+
+        for (const order of orders) {
+
+            const apiUrl = order.dataset.statusUrl;
+            const statusElement = order.querySelector('.order-status');
+
+            try {
+
+                // Send GET request to Django API
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    continue;
+                }
+
+                const data = await response.json();
+                const newStatus = data.status;
+                const statusDisplay = data.status_display;
+
+                // Get currently displayed status
+                const oldStatus = statusElement.dataset.status;
+
+                // Update only if status has changed
+                if (oldStatus !== newStatus) {
+
+                    const newStatus = data.status;
+                    const statusDisplay = data.status_display;
+
+                    // Update status text
+                    statusElement.textContent = statusDisplay;
+
+                    statusElement.textContent = statusDisplay;
+                    statusElement.dataset.status = newStatus;
+
+                    // Status colors
+                    const statusColors = {
+                        'P': 'bg-yellow-100 text-yellow-700',
+                        'R': 'bg-blue-100 text-blue-700',
+                        'S': 'bg-green-100 text-green-700'
+                    };
+
+                    // Reset previous classes
+                    statusElement.className =
+                        'order-status px-3 py-1 text-xs font-semibold rounded-full transition-all duration-300';
+
+                    // Apply new color
+                    statusElement.classList.add(
+                        ...(statusColors[newStatus] || 'bg-gray-100 text-gray-600').split(' ')
+                    );
+
+                    // Highlight only the status badge
+                    statusElement.classList.add('ring-2', 'ring-blue-300', 'shadow-sm');
+
+                    setTimeout(() => {
+                        statusElement.classList.remove('ring-2', 'ring-blue-300', 'shadow-sm');
+                    }, 2000);
+                }
+
+            } catch (error) {
+                console.error('Error fetching order status:', error);
+            }
+        }
+    }
+
+    // Run once immediately
+    updateOrderStatuses();
+
+    // Repeat every 5 seconds
+    setInterval(updateOrderStatuses, 5000);
+
+</script>
 
 
 {% endblock content %}
