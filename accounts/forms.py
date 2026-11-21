@@ -2,10 +2,6 @@ from django import forms
 from django.contrib.auth.password_validation import validate_password
 
 
-from django import forms
-from django.contrib.auth.password_validation import validate_password
-
-
 class SignupForm(forms.Form):
 
     email = forms.EmailField(
