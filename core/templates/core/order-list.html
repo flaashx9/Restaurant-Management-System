@@ -133,6 +133,10 @@
                 {% if order.payment.status != 'c' %}
                 <form  action="{% url "payment" %}" method="post">
                             {% csrf_token %}
+                            <p>Loyalty points available: {{request.user.wallet.loyalty_points}}</p>
+                            <label for="use-points">Use loyalty points ? </label>
+                            <input type="checkbox" name="use-points" id="use-points">
+                            
                             <input type="hidden" name="order_id" value="{{ order.id }}">
                             <button class="bg-green-600 text-white text-sm sm:text-base px-3 sm:px-5 py-2 rounded-lg w-full">Pay Now</button>
                 </form>

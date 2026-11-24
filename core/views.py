@@ -6,6 +6,8 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.urls import reverse
 from django.conf import settings
+from .services import LoyaltyPoint
+from accounts.models import Wallet
 
 def home_view(request):
     return render(request, 'core/home.html')
@@ -107,10 +109,24 @@ def payment_view(request):
             messages.error(request, "Payment initiation failed")
             return redirect('order')
 
+        use_points = request.POST.get('use-points')
+        
+        if use_points:
+            wallet = request.user.wallet
+            paisa = LoyaltyPoint.calculate_paisa(wallet.loyalty_points)
+            wallet.loyalty_points = 0
+            wallet.save()
+        else:
+            paisa = 0    
+        
+        # return
+
+
+
         payment , created = Payment.objects.get_or_create(
             order = order,
             defaults = {
-                "amount" : order.total*100
+                "amount" : order.total*100-paisa
             }
         )
 
@@ -167,6 +183,14 @@ def payment_confirm_view(request):
             payment.status = Payment.STATUS.COMPLETE
             payment.save()
             messages.success(request, "Payment success for order")
+            points = LoyaltyPoint.calculate(payment)
+            wallet, created = Wallet.objects.get_or_create(
+                user = request.user
+            )
+            wallet.loyalty_points += points
+            wallet.save()
+            messages.success(request, f"{points} Loyalty Points added to wallet")
+
         else:
             messages.error(request, "Payment failed")
             
