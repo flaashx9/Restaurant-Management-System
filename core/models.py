@@ -30,7 +30,7 @@ class Order(models.Model):
 
 
     table = models.ForeignKey(Table, on_delete=models.PROTECT)
-    total = models.DecimalField()
+    total = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=1, choices=StatusChoice, default=StatusChoice.PREPARING)
 
     created_at =  models.DateTimeField(auto_now_add=True, null=True)
@@ -43,7 +43,7 @@ class Order(models.Model):
 class OrderItem(models.Model):
     menuitem = models.ForeignKey(MenuItem, on_delete=models.PROTECT)
     quantity = models.IntegerField(default=1)
-    total = models.DecimalField()
+    total = models.DecimalField(max_digits=10, decimal_places=2)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
