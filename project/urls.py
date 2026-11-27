@@ -62,6 +62,8 @@ urlpatterns = [
         name='password_reset_complete'
     ),
 
+    path('i18n/', include('django.conf.urls.i18n')),
+
 ]
 
 if settings.DEBUG:

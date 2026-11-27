@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <!doctype html>
 <html>
   <head>
@@ -129,6 +131,34 @@
           placeholder="Search..."
           class="w-24 sm:w-40 md:w-52 border border-gray-300 rounded-lg px-2 sm:px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
         />
+
+        <!-- Language Switcher -->
+            <form action="{% url 'set_language' %}" method="post">
+              {% csrf_token %}
+
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+              {% get_current_language as CURRENT_LANGUAGE %}
+
+              <select name="language"
+                      onchange="this.form.submit()"
+                      class="border border-gray-300 rounded-lg px-3 py-2 text-sm
+                            focus:ring-2 focus:ring-blue-500 outline-none">
+
+                  <option value="en" {% if CURRENT_LANGUAGE == 'en' %}selected{% endif %}>
+                      English
+                  </option>
+
+                  <option value="ne" {% if CURRENT_LANGUAGE == 'ne' %}selected{% endif %}>
+                      नेपाली
+                  </option>
+
+                  <option value="hi" {% if CURRENT_LANGUAGE == 'hi' %}selected{% endif %}>
+                      हिन्दी
+                  </option>
+
+              </select>
+          </form>
 
         <!-- Cart -->
         <a
