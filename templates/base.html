@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <!doctype html>
 <html>
   <head>
@@ -131,27 +133,30 @@
         />
 
         <!-- Language Switcher -->
-          <form action="{% url 'set_language' %}" method="post" class="flex-shrink-0">
+            <form action="{% url 'set_language' %}" method="post">
               {% csrf_token %}
+
               <input type="hidden" name="next" value="{{ request.get_full_path }}">
 
               {% get_current_language as CURRENT_LANGUAGE %}
 
-              <select
-                  name="language"
-                  onchange="this.form.submit()"
-                  class="bg-white border border-gray-300 rounded-lg
-                  px-2 py-2 text-sm text-gray-700 font-medium
-                  hover:border-blue-500 focus:outline-none
-                  focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                  aria-label="Select language"
-              >
+              <select name="language"
+                      onchange="this.form.submit()"
+                      class="border border-gray-300 rounded-lg px-3 py-2 text-sm
+                            focus:ring-2 focus:ring-blue-500 outline-none">
+
                   <option value="en" {% if CURRENT_LANGUAGE == 'en' %}selected{% endif %}>
                       English
                   </option>
+
                   <option value="ne" {% if CURRENT_LANGUAGE == 'ne' %}selected{% endif %}>
                       नेपाली
                   </option>
+
+                  <option value="hi" {% if CURRENT_LANGUAGE == 'hi' %}selected{% endif %}>
+                      हिन्दी
+                  </option>
+
               </select>
           </form>
 

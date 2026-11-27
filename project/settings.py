@@ -3,6 +3,7 @@
 from pathlib import Path
 from decouple import config, Csv
 from celery.schedules import crontab
+from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -160,10 +161,11 @@ USE_I18N = True
 LANGUAGE_CODE = 'en'
 
 LANGUAGES = [
-    ('en', 'English'),
-    ('ne', 'Nepali'),
-    ('hi', 'Hindi'),
+    ('en', _('English')),
+    ('ne', _('Nepali')),
+    ('hi', _('Hindi')),
 ]
+
 
 LOCALE_PATHS = [
     BASE_DIR / 'locale',
