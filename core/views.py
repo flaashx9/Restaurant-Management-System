@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from core.models import MenuItem, Order, OrderItem, Payment
+from core.models import MenuItem, Order, OrderItem, Payment, Table
 import json, requests
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
@@ -27,10 +27,15 @@ def menu_view(request, table_id):
 
 def cart_view(request):
 
-    table_id = request.session["table_id"] 
+    table_id = request.session.get("table_id") 
+    if table_id is None:
+        tables = Table.objects.all()
+    else:
+        tables = []
     
     return render(request, 'core/cart.html', {
-        "table_id" : table_id
+        "table_id" : table_id,
+        "tables" : tables,
     })
 
 
@@ -76,17 +81,21 @@ def order_view(request):
 
         
     else:
-        table_id = request.session["table_id"]
-        order_ids = request.session.get('order_ids', [])
-
-        orders = Order.objects.filter(
-            id__in=order_ids,
-            table_id=table_id
-        ).prefetch_related('orderitem_set__menuitem').order_by('-created_at')
+        table_id = request.session.get('table_id')
+        if table_id is None:
+            tables = Table.objects.all()
+        else:
+            tables = []
+            
+        try:
+            orders = Order.objects.filter(id__in=request.session.get('order_ids')).order_by('-created_at')
+        except:
+            orders = []
 
         return render(request, 'core/order-list.html', {
             "table_id": table_id,
-            "orders": orders
+            "orders": orders,
+            "tables": tables,
         })
 
 
