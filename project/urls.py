@@ -32,15 +32,6 @@ from core.views import (home_view,
                         )
 from django.conf import settings
 from django.conf.urls.static import static
-from rest_framework import routers
-from apis.views import MenuItemModelViewset
-
-
-router = routers.DefaultRouter()
-
-router.register(r"menuitems", MenuItemModelViewset,
-basename = "menuitem")
-
 
 
 
@@ -96,7 +87,7 @@ urlpatterns = [
 
     #rest framework urls
 
-    path('apis/', include(router.urls)),
+    path('apis/', include('apis.urls')),
 
     path('swagger<format>/', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
