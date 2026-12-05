@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import *
 
 
-admin.site.register([MenuItem, Table, OrderItem, Payment])
+admin.site.register([MenuItem, Table, OrderItem, Payment, Reservation, APIKey])
 
 class PaymentInline(admin.StackedInline):
     model = Payment
