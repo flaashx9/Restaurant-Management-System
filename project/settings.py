@@ -39,9 +39,13 @@ INSTALLED_APPS = [
     "rest_framework",
     'drf_yasg',
     'rest_framework_simplejwt',
+    "debug_toolbar",
+    
 ]
 
-MIDDLEWARE = [
+MIDDLEWARE = [    
+    "debug_toolbar.middleware.DebugToolbarMiddleware",
+
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
@@ -183,3 +187,9 @@ REST_FRAMEWORK = {
         "api_key": "4/m",
     }
 }
+
+INTERNAL_IPS = [
+    # ...
+    "127.0.0.1",
+    # ...
+]

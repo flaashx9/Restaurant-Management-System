@@ -8,6 +8,7 @@ from django.urls import re_path
 from rest_framework import permissions
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
+from debug_toolbar.toolbar import debug_toolbar_urls
 
 schema_view = get_schema_view(
    openapi.Info(
@@ -103,3 +104,5 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT
     )
+
+urlpatterns += debug_toolbar_urls()
