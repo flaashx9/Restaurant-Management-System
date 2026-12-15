@@ -12,6 +12,7 @@ from .permissions import HasValidAPIKey
 from .throttles import APIKeyRateThrottle
 
 
+
 class MenuItemModelViewset(viewsets.ModelViewSet):
     queryset = MenuItem.objects.all()
     serializer_class = MenuItemModelSerializer
@@ -27,6 +28,7 @@ class OrderCreateAPIView(views.APIView):
     
     
 class TableReserveAPIView(views.APIView):
+    permission_classes = [HasValidAPIKey]
     throttle_classes = [APIKeyRateThrottle]
 
     def post(self, request):

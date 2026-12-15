@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% load humanize %}
+
 {% block title %}Orders{% endblock title %}
 
 {% block content %}
 
 
 <section class="max-w-5xl mx-auto px-4 py-10">
-
-     {% if not table_id %}
+    {% if not table_id %}
     <div id="tableModal"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
 
@@ -24,7 +24,7 @@
             <div class="grid grid-cols-4 gap-3">
 
                 {% for table in tables %}
-                <a href="{% url 'menu_view' table.id %}"
+                <a href="{% url 'menu-page' table.id %}"
                 class="border border-gray-200 rounded-xl px-4 py-4
                         text-center hover:border-blue-500 hover:bg-blue-50
                         transition">
@@ -52,6 +52,7 @@
     </div>
     {% endif %}
 
+
     <!-- Header -->
     <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900">Your Orders</h1>
@@ -73,8 +74,8 @@
         {% for order in orders %}
 
         <!-- Individual Order Card -->
-        <div class="order-card bg-white border border-gray-200 rounded-xl overflow-hidden transition-all duration-300"
-            data-status-url="{% url 'order-status-api' order.id %}">
+        <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+
             <!-- Order Header -->
             <div class="px-6 py-4 bg-gray-50 border-b border-gray-200
                         flex flex-wrap justify-between items-center gap-3">
@@ -90,19 +91,16 @@
                 </div>
 
                 <!-- Order Status -->
-                <span class="order-status px-3 py-1 text-xs font-semibold rounded-full transition-all duration-300
-                    {% if order.status == 'P' %}
-                        bg-yellow-100 text-yellow-700
-                    {% elif order.status == 'R' %}
-                        bg-blue-100 text-blue-700
-                    {% elif order.status == 'S' %}
-                        bg-green-100 text-green-700
-                    {% endif %}"
-                    data-status="{{ order.status }}">
-
-                    {{ order.get_status_display }}
-
-                </span>
+                <div>
+                    <span
+                        class="order-status px-3 py-1 text-xs font-semibold rounded-full"
+                        data-order-id="{{ order.id }}"
+                        data-status-url="{% url 'order-status-api' order.id %}"
+                        data-status="{{ order.status }}"
+                    >
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
 
             </div>
 
@@ -146,7 +144,7 @@
                 </div>
 
                 <!-- Order Total -->
-                <div class="border-t border-gray-200 mt-5 mb-5 pt-4">
+                <div class="border-t border-gray-200 mt-5 mb-5  pt-4">
 
                     <div class="flex justify-between items-center">
 
@@ -160,30 +158,29 @@
                             </p>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3">
-                        {% if order.payment.status == 'c' %}
-                            <span class="px-3 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded-full">
-                                ✓ Paid
-                            </span>
-                        {% endif %}
+                        <div class="flex items-center gap-3">
+                            {% if order.payment.status == 'c' %}
+                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
+                                    Paid
+                                </span>
+                            {% endif %}
 
-                        <p class="text-xl font-bold text-blue-600">
-                            Rs. {{ order.total|floatformat:2 }}
-                        </p>
-                    </div>
+                            <p class="text-xl font-bold text-blue-600">
+                                Rs. {{ order.total|floatformat:2 }}
+                            </p>
+                        </div>
 
                     </div>
 
                 </div>
+
                 {% if order.payment.status != 'c' %}
-                <form  action="{% url "payment" %}" method="post">
-                            {% csrf_token %}
-                            <p>Loyalty points available: {{request.user.wallet.loyalty_points}}</p>
-                            <label for="use-points">Use loyalty points ? </label>
-                            <input type="checkbox" name="use-points" id="use-points">
-                            
-                            <input type="hidden" name="order_id" value="{{ order.id }}">
-                            <button class="bg-green-600 text-white text-sm sm:text-base px-3 sm:px-5 py-2 rounded-lg w-full">Pay Now</button>
+                <form action="{% url 'payment_view' %}" method="post">
+                                {% csrf_token %}
+                                <input  type="hidden" name="order_id" value="{{order.id}}">
+                                <button class="w-full px-5 py-2.5 bg-green-600 text-white
+                            text-sm font-medium rounded-lg
+                            hover:bg-green-700 transition">Pay Now</button>
                 </form>
                 {% endif %}
 
@@ -193,17 +190,42 @@
 
         {% empty %}
 
-          <!-- EMPTY ORDERS STATE -->
-        <div class="bg-white rounded-2xl p-10 text-center shadow-sm border border-gray-100">
-          <div class="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <?xml version="1.0" encoding="utf-8"?><svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 115.35 122.88" style="enable-background:new 0 0 115.35 122.88" xml:space="preserve"><g><path d="M25.27,86.92c-1.81,0-3.26-1.46-3.26-3.26s1.47-3.26,3.26-3.26h21.49c1.81,0,3.26,1.46,3.26,3.26s-1.46,3.26-3.26,3.26 H25.27L25.27,86.92L25.27,86.92z M61.1,77.47c-0.96,0-1.78-0.82-1.78-1.82c0-0.96,0.82-1.78,1.78-1.78h4.65c0.04,0,0.14,0,0.18,0 c1.64,0.04,3.1,0.36,4.33,1.14c1.37,0.87,2.37,2.19,2.92,4.15c0,0.04,0,0.09,0.05,0.14l0.46,1.82h39.89c1,0,1.78,0.82,1.78,1.78 c0,0.18-0.05,0.36-0.09,0.55l-4.65,18.74c-0.18,0.82-0.91,1.37-1.73,1.37l0,0l-29.18,0c0.64,2.37,1.28,3.65,2.14,4.24 c1.05,0.68,2.87,0.73,5.93,0.68h0.04l0,0h20.61c1,0,1.78,0.82,1.78,1.78c0,1-0.82,1.78-1.78,1.78H87.81l0,0 c-3.79,0.04-6.11-0.05-7.98-1.28c-1.92-1.28-2.92-3.46-3.92-7.43l0,0L69.8,80.2c0-0.05,0-0.05-0.04-0.09 c-0.27-1-0.73-1.69-1.37-2.05c-0.64-0.41-1.5-0.59-2.51-0.59c-0.05,0-0.09,0-0.14,0H61.1L61.1,77.47L61.1,77.47z M103.09,114.13 c2.42,0,4.38,1.96,4.38,4.38s-1.96,4.38-4.38,4.38s-4.38-1.96-4.38-4.38S100.67,114.13,103.09,114.13L103.09,114.13L103.09,114.13z M83.89,114.13c2.42,0,4.38,1.96,4.38,4.38s-1.96,4.38-4.38,4.38c-2.42,0-4.38-1.96-4.38-4.38S81.48,114.13,83.89,114.13 L83.89,114.13L83.89,114.13z M25.27,33.58c-1.81,0-3.26-1.47-3.26-3.26c0-1.8,1.47-3.26,3.26-3.26h50.52 c1.81,0,3.26,1.46,3.26,3.26c0,1.8-1.46,3.26-3.26,3.26H25.27L25.27,33.58L25.27,33.58z M7.57,0h85.63c2.09,0,3.99,0.85,5.35,2.21 s2.21,3.26,2.21,5.35v59.98h-6.5V7.59c0-0.29-0.12-0.56-0.31-0.76c-0.2-0.19-0.47-0.31-0.76-0.31l0,0H7.57 c-0.29,0-0.56,0.12-0.76,0.31S6.51,7.3,6.51,7.59v98.67c0,0.29,0.12,0.56,0.31,0.76s0.46,0.31,0.76,0.31h55.05 c0.61,2.39,1.3,4.48,2.23,6.47H7.57c-2.09,0-3.99-0.85-5.35-2.21C0.85,110.24,0,108.34,0,106.25V7.57c0-2.09,0.85-4,2.21-5.36 S5.48,0,7.57,0L7.57,0L7.57,0z M25.27,60.25c-1.81,0-3.26-1.46-3.26-3.26s1.47-3.26,3.26-3.26h50.52c1.81,0,3.26,1.46,3.26,3.26 s-1.46,3.26-3.26,3.26H25.27L25.27,60.25L25.27,60.25z"/></g></svg>
-          </div>
-          <h2 class="text-xl font-bold text-gray-800 mb-2">No orders placed yet</h2>
-          <p class="text-gray-500 text-sm max-w-sm mx-auto mb-6">You haven't placed any orders for this table yet. Select items from our menu to get started.</p>
-          <a href="{% url 'menu_view' table_id %}" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold text-sm transition shadow-md hover:shadow-lg">
-            Browse Menu Items
-          </a>
-        </div>
+        <!-- Empty Orders -->
+        <div class="bg-white border border-gray-200 rounded-xl
+                    text-center py-16 px-6">
+
+            <div class="flex justify-center mb-4">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="w-16 h-16 text-gray-300"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="1.3">
+
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 12h6M9 16h6"/>
+
+                </svg>
+
+            </div>
+
+            <h3 class="text-lg font-semibold text-gray-800">
+                No orders yet
+            </h3>
+
+            <p class="text-sm text-gray-500 mt-2">
+                You haven't placed any orders yet.
+                Explore our menu and enjoy delicious dishes.
+            </p>
+
+            <a href="{% url 'menu-page' table_id %}"
+               class="inline-block mt-5 px-5 py-2 bg-blue-600
+                      text-white text-sm rounded-lg
+                      hover:bg-blue-700 transition">
+                Explore Menu
+            </a>
 
         </div>
 
@@ -211,86 +233,97 @@
 
     </div>
 
-</section> 
+</section>
 
 
 <script>
 
-    // Function to update the status of all orders
-    async function updateOrderStatuses() {
+    const statusStyles = {
+        'p': 'bg-yellow-100 text-yellow-700',
+        'r': 'bg-blue-100 text-blue-700',
+        's': 'bg-green-100 text-green-700'
+    };
 
-        const orders = document.querySelectorAll('.order-card');
+    async function updateOrderStatus(element) {
 
-        for (const order of orders) {
+        const apiUrl = element.dataset.statusUrl;
 
-            const apiUrl = order.dataset.statusUrl;
-            const statusElement = order.querySelector('.order-status');
+        try {
 
-            try {
+            const response = await fetch(apiUrl, {
+                method: 'GET',
+                cache: 'no-store'
+            });
 
-                // Send GET request to Django API
-                const response = await fetch(apiUrl);
-
-                if (!response.ok) {
-                    continue;
-                }
-
-                const data = await response.json();
-                const newStatus = data.status;
-                const statusDisplay = data.status_display;
-
-                // Get currently displayed status
-                const oldStatus = statusElement.dataset.status;
-
-                // Update only if status has changed
-                if (oldStatus !== newStatus) {
-
-                    const newStatus = data.status;
-                    const statusDisplay = data.status_display;
-
-                    // Update status text
-                    statusElement.textContent = statusDisplay;
-
-                    statusElement.textContent = statusDisplay;
-                    statusElement.dataset.status = newStatus;
-
-                    // Status colors
-                    const statusColors = {
-                        'P': 'bg-yellow-100 text-yellow-700',
-                        'R': 'bg-blue-100 text-blue-700',
-                        'S': 'bg-green-100 text-green-700'
-                    };
-
-                    // Reset previous classes
-                    statusElement.className =
-                        'order-status px-3 py-1 text-xs font-semibold rounded-full transition-all duration-300';
-
-                    // Apply new color
-                    statusElement.classList.add(
-                        ...(statusColors[newStatus] || 'bg-gray-100 text-gray-600').split(' ')
-                    );
-
-                    // Highlight only the status badge
-                    statusElement.classList.add('ring-2', 'ring-blue-300', 'shadow-sm');
-
-                    setTimeout(() => {
-                        statusElement.classList.remove('ring-2', 'ring-blue-300', 'shadow-sm');
-                    }, 2000);
-                }
-
-            } catch (error) {
-                console.error('Error fetching order status:', error);
+            if (!response.ok) {
+                throw new Error('Failed to fetch order status');
             }
+
+            const data = await response.json();
+
+            const newStatus = data.status;
+            const oldStatus = element.dataset.status;
+
+            // Skip if status hasn't changed
+            if (newStatus === oldStatus) {
+                return;
+            }
+
+            // Update status text
+            element.textContent = data.status_display;
+
+            // Update stored status
+            element.dataset.status = newStatus;
+
+            // Update badge color
+            element.className =
+                'order-status px-3 py-1 text-xs font-semibold rounded-full ' +
+                (statusStyles[newStatus] || 'bg-gray-100 text-gray-600');
+
+        } catch (error) {
+
+            console.error(
+                `Error updating order ${element.dataset.orderId}:`,
+                error
+            );
+
         }
     }
 
-    // Run once immediately
-    updateOrderStatuses();
 
-    // Repeat every 5 seconds
-    setInterval(updateOrderStatuses, 5000);
+    async function refreshOrderStatuses() {
+
+        const elements = document.querySelectorAll('.order-status');
+
+        await Promise.all(
+            Array.from(elements).map(element =>
+                updateOrderStatus(element)
+            )
+        );
+    }
+
+
+    async function startOrderPolling() {
+
+        await refreshOrderStatuses();
+
+        async function poll() {
+
+            if (!document.hidden) {
+                await refreshOrderStatuses();
+            }
+
+            setTimeout(poll, 5000);
+        }
+
+        setTimeout(poll, 5000);
+    }
+
+
+    document.addEventListener('DOMContentLoaded', startOrderPolling);
 
 </script>
+
 
 
 {% endblock content %}

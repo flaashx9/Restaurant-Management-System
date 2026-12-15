@@ -1,404 +1,403 @@
-{% extends "base.html" %} {% block title %} Your Order | YAK Hotel {% endblock title %} {% block content %}
-<div class="min-h-[80vh] bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-     {% if not table_id %}
-    <div id="tableModal"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
 
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-6">
+{% extends "base.html" %}
 
-            <h2 class="text-xl font-bold text-gray-900">
-                Select Your Table
-            </h2>
+{% block title %}Cart | Yak-hotel{% endblock title %}
 
-            <p class="text-sm text-gray-500 mt-2 mb-5">
-                Please select your table to view your orders.
-            </p>
+{% block content %}
 
-            <div class="grid grid-cols-4 gap-3">
+<section class="max-w-5xl mx-auto px-4 py-10">
 
-                {% for table in tables %}
-                <a href="{% url 'menu_view' table.id %}"
-                class="border border-gray-200 rounded-xl px-4 py-4
-                        text-center hover:border-blue-500 hover:bg-blue-50
-                        transition">
-
-                    <span class="block text-lg font-semibold text-gray-800">
-                        {{ table.name }}
-                    </span>
-
-                    {% if table.capacity %}
-                    <span class="block text-xs text-gray-500 mt-1">
-                        Capacity: {{ table.capacity }}
-                    </span>
-                    {% endif %}
-
-                </a>
-                {% empty %}
-                <p class="col-span-2 text-sm text-gray-500 text-center py-5">
-                    No tables available.
-                </p>
-                {% endfor %}
-
-            </div>
-
-        </div>
-    </div>
-    {% endif %}
-
-  <div class="max-w-5xl mx-auto">
-    <!-- Top Header & Navigation -->
-    <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8"
-    >
-      <div>
-        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">
-          Your Order
-        </h1>
-        <p class="text-sm text-gray-500 mt-1">
-          Review your selected items before sending your order to the kitchen.
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Your Cart</h1>
+        <p class="text-sm text-gray-500 mt-2">
+            Review your selected dishes before checkout.
         </p>
-      </div>
-
-      <!-- Dynamic Return to Menu Button -->
-      <a
-        id="back-to-menu-btn"
-        href="#"
-        class="inline-flex items-center justify-center gap-2 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 hover:text-gray-900 px-4 py-2.5 rounded-xl shadow-sm text-sm font-semibold transition-all"
-      >
-        <svg
-          class="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M10 19l-7-7m0 0l7-7m-7 7h18"
-          ></path>
-        </svg>
-        Back to Menu
-      </a>
     </div>
 
-    <!-- MAIN CART CONTAINER -->
-    <div id="cart-wrapper" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <!-- Item List Container (Left / 2 Columns) -->
-      <div class="lg:col-span-2 space-y-4">
-        <!-- Empty Cart State -->
-        <div
-          id="empty-cart-state"
-          class="bg-white rounded-2xl p-10 text-center shadow-sm border border-gray-100 hidden"
-        >
-          <div
-            class="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4"
-          >
-            <svg
-              class="w-10 h-10"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
-              ></path>
-            </svg>
-          </div>
-          <h2 class="text-xl font-bold text-gray-800 mb-2">
-            Your cart is empty
-          </h2>
-          <p class="text-gray-500 text-sm max-w-sm mx-auto mb-6">
-            Looks like you haven't added anything to your order yet. Explore our
-            menu to select delicious items.
-          </p>
-          <a
-            id="empty-state-browse-btn"
-            href="#"
-            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold text-sm transition shadow-md hover:shadow-lg"
-          >
-            Browse Menu Items
-          </a>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Cart Items -->
+        <div class="lg:col-span-2">
+
+            <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+
+                <!-- Cart Header -->
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="font-semibold text-gray-800">
+                        Selected Items
+                        (<span id="item-count">0</span>)
+                    </h2>
+                </div>
+
+                <!-- Items Container -->
+                <div id="cart-items" class="divide-y divide-gray-100">
+                </div>
+
+                <!-- Empty Cart -->
+                <div id="empty-cart" class="hidden text-center py-16 px-6">
+                    <div class="text-5xl mb-4">🛒</div>
+
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Your cart is empty
+                    </h3>
+
+                    <p class="text-sm text-gray-500 mt-2">
+                        Add some delicious dishes to get started.
+                    </p>
+
+                    <a href="{% url 'menu-page' table_id %}"
+                       class="inline-block mt-5 px-5 py-2 bg-blue-600
+                              text-white text-sm rounded-lg hover:bg-blue-700">
+                        Explore Menu
+                    </a>
+                </div>
+
+            </div>
+
         </div>
 
-        <!-- Rendered Item List -->
-        <div
-          id="cart-items-container"
-          class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-100"
-        >
-          <!-- Items injected via JS -->
+        <!-- Order Summary -->
+        <div>
+            <div class="bg-white border border-gray-200 rounded-xl p-6 sticky top-6">
+
+                <h2 class="text-lg font-semibold text-gray-900 mb-6">
+                    Order Summary
+                </h2>
+
+                <div class="flex justify-between text-sm text-gray-600 mb-4">
+                    <span>Items</span>
+                    <span id="summary-count">0</span>
+                </div>
+
+                <div class="flex justify-between text-sm text-gray-600 mb-4">
+                    <span>Subtotal</span>
+                    <span id="subtotal">Rs. 0.00</span>
+                </div>
+
+                <div class="flex justify-between text-sm text-gray-600 mb-4">
+                    <span>Delivery</span>
+                    <span>Calculated at checkout</span>
+                </div>
+
+                <div class="border-t border-gray-200 pt-4 mt-4">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold text-gray-900">
+                            Total
+                        </span>
+
+                        <span id="total"
+                              class="text-xl font-bold text-blue-600">
+                            Rs. 0.00
+                        </span>
+                    </div>
+                </div>
+                
+                
+
+                <!-- Checkout -->
+                <button
+                    id="checkout-btn"
+                    type="button"
+                    disabled
+                    class="w-full mt-6 py-3 bg-blue-600 text-white
+                           font-semibold text-sm rounded-lg
+                           hover:bg-blue-700 transition
+                           disabled:bg-gray-300 disabled:cursor-not-allowed">
+                    Proceed to Checkout
+                </button>
+
+                <p class="text-xs text-center text-gray-400 mt-4">
+                    Thank you for choosing Yak Hotel!
+                </p>
+
+            </div>
         </div>
-      </div>
 
-      <!-- Checkout Summary Sidebar (Right / 1 Column) -->
-      <div id="summary-sidebar" class="lg:col-span-1">
-        <div
-          class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 sticky top-6"
-        >
-          <h2
-            class="text-lg font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100"
-          >
-            Order Summary
-          </h2>
-
-          <div class="space-y-3 text-sm text-gray-600">
-            <div class="flex justify-between">
-              <span>Items Subtotal</span>
-              <span id="subtotal-amount" class="font-semibold text-gray-900"
-                >Rs. 0.00</span
-              >
-            </div>
-            <div class="flex justify-between">
-              <span>Service Charge & Tax</span>
-              <span class="text-xs text-green-600 font-medium">Included</span>
-            </div>
-            <div
-              class="border-t border-gray-100 pt-3 flex justify-between items-center"
-            >
-              <span class="text-base font-bold text-gray-900">Total</span>
-              <span id="total-amount" class="text-2xl font-black text-blue-600"
-                >Rs. 0.00</span
-              >
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="mt-6 space-y-3">
-            <button
-              id="checkout-btn"
-              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
-            >
-              <span>Proceed to Checkout</span>
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M14 5l7 7m0 0l-7 7m7-7H3"
-                ></path>
-              </svg>
-            </button>
-
-            <button
-              id="clear-cart-btn"
-              class="w-full bg-gray-50 hover:bg-red-50 text-gray-500 hover:text-red-600 text-xs font-semibold py-2.5 px-4 rounded-xl border border-gray-200 transition"
-            >
-              Clear All Items
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
-  </div>
-</div>
+
+</section>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    // 1. Resolve Table Routing safely
-    const storedTableId = localStorage.getItem("table_id");
-    const menuTargetUrl = storedTableId ? `/menu/tables/${storedTableId}` : "/menu/tables/1";
+document.addEventListener("DOMContentLoaded", function () {
 
-    const backBtn = document.getElementById("back-to-menu-btn");
-    const emptyStateBrowseBtn = document.getElementById("empty-state-browse-btn");
 
-    if (backBtn) backBtn.href = menuTargetUrl;
-    if (emptyStateBrowseBtn) emptyStateBrowseBtn.href = menuTargetUrl;
 
-    // 2. DOM Elements
-    const itemsContainer = document.getElementById("cart-items-container");
-    const emptyState = document.getElementById("empty-cart-state");
-    const summarySidebar = document.getElementById("summary-sidebar");
-    const subtotalDisplay = document.getElementById("subtotal-amount");
-    const totalDisplay = document.getElementById("total-amount");
-    const clearCartBtn = document.getElementById("clear-cart-btn");
+    const cartContainer = document.getElementById("cart-items");
+    const emptyCart = document.getElementById("empty-cart");
+    const itemCount = document.getElementById("item-count");
+    const summaryCount = document.getElementById("summary-count");
+    const subtotalElement = document.getElementById("subtotal");
+    const totalElement = document.getElementById("total");
     const checkoutBtn = document.getElementById("checkout-btn");
 
-    // 3. Render Cart
+    // Load cart from localStorage
+    let cart = JSON.parse(localStorage.getItem("menuCart") || "[]");
+
+    // Ensure every item has a valid quantity
+    cart = cart.map(item => ({
+        ...item,
+        quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
+    }));
+
+    function saveCart() {
+        localStorage.setItem("menuCart", JSON.stringify(cart));
+
+        renderCart();
+    }
+
     function renderCart() {
-      let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
-      if (cart.length === 0) {
-        emptyState.classList.remove("hidden");
-        itemsContainer.classList.add("hidden");
-        summarySidebar.classList.add("hidden");
-        updateNavbarBadge(0);
-        return;
-      }
+        cartContainer.replaceChildren();
 
-      emptyState.classList.add("hidden");
-      itemsContainer.classList.remove("hidden");
-      summarySidebar.classList.remove("hidden");
+        let total = 0;
+        let totalQuantity = 0;
 
-      itemsContainer.innerHTML = "";
-      let grandTotal = 0;
-      let totalItemCount = 0;
+        // Calculate total quantity and price
+        cart.forEach(item => {
+            const price = Number(item.price) || 0;
+            const quantity = item.quantity;
 
-      cart.forEach((item, index) => {
-        const itemPrice = parseFloat(item.price) || 0;
-        const lineTotal = itemPrice * item.quantity;
-        grandTotal += lineTotal;
-        totalItemCount += item.quantity;
+            total += price * quantity;
+            totalQuantity += quantity;
+        });
 
-        const row = document.createElement("div");
-        row.className = "p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-gray-50/50 transition";
-        row.innerHTML = `
-          <div class="flex-1">
-            <h3 class="font-bold text-gray-900 text-base">${item.name}</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Rs. ${itemPrice.toFixed(2)} each</p>
-          </div>
+        // Update item counts
+        itemCount.textContent = totalQuantity;
+        summaryCount.textContent = totalQuantity;
 
-          <div class="flex items-center justify-between w-full sm:w-auto gap-6">
-            <!-- Quantity Control Pill -->
-            <div class="flex items-center border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden">
-              <button class="px-3 py-1.5 text-gray-600 hover:bg-gray-100 text-sm font-bold transition decrease-qty" data-index="${index}">-</button>
-              <span class="px-3 py-1.5 text-xs font-bold text-gray-800 min-w-[24px] text-center select-none">${item.quantity}</span>
-              <button class="px-3 py-1.5 text-gray-600 hover:bg-gray-100 text-sm font-bold transition increase-qty" data-index="${index}">+</button>
-            </div>
+        // Empty cart handling
+        if (cart.length === 0) {
 
-            <!-- Line Item Price -->
-            <div class="text-right min-w-[100px]">
-              <span class="font-extrabold text-gray-900 text-base">Rs. ${lineTotal.toFixed(2)}</span>
-            </div>
+            emptyCart.classList.remove("hidden");
+            cartContainer.classList.add("hidden");
+            checkoutBtn.disabled = true;
 
-            <!-- Delete Item Button -->
-            <button class="text-gray-400 hover:text-red-500 p-1 rounded-lg transition remove-item" data-index="${index}" title="Remove item">
-              <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-              </svg>
-            </button>
-          </div>
-        `;
-        itemsContainer.appendChild(row);
-      });
+        } else {
 
-      const formattedTotal = `Rs.${grandTotal.toFixed(2)}`;
-      subtotalDisplay.textContent = formattedTotal;
-      totalDisplay.textContent = formattedTotal;
-      updateNavbarBadge(totalItemCount);
+            emptyCart.classList.add("hidden");
+            cartContainer.classList.remove("hidden");
+            checkoutBtn.disabled = false;
+
+        }
+
+        // Render cart items
+        cart.forEach((item, index) => {
+
+            const price = Number(item.price) || 0;
+            const quantity = item.quantity;
+            const itemSubtotal = price * quantity;
+
+            const row = document.createElement("div");
+
+            row.className = "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5";
+
+            // Item Details
+            const details = document.createElement("div");
+            details.className = "min-w-0";
+
+            const name = document.createElement("h3");
+            name.className = "font-semibold text-gray-800 text-sm";
+            name.textContent = item.name;
+
+            const priceText = document.createElement("p");
+            priceText.className = "text-sm text-gray-500 mt-1";
+            priceText.textContent = "Rs. " + price.toFixed(2) + " each";
+
+            const itemTotal = document.createElement("p");
+            itemTotal.className = "text-sm font-semibold text-blue-600 mt-1";
+            itemTotal.textContent = "Subtotal: Rs. " + itemSubtotal.toFixed(2);
+
+            details.append(name, priceText, itemTotal);
+
+            // Quantity Controls
+            const actions = document.createElement("div");
+            actions.className = "flex items-center justify-between sm:justify-end gap-4 shrink-0";
+
+            const quantityControls = document.createElement("div");
+            quantityControls.className = "flex items-center border border-gray-300 rounded-lg overflow-hidden";
+
+            // Minus Button
+            const minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.textContent = "−";
+            minusBtn.className = "w-9 h-9 text-lg font-semibold text-gray-600 hover:bg-gray-100 transition";
+            minusBtn.dataset.action = "decrease";
+            minusBtn.dataset.index = index;
+            minusBtn.setAttribute("aria-label", "Decrease quantity");
+
+            // Quantity Display
+            const quantityDisplay = document.createElement("span");
+            quantityDisplay.className = "w-10 text-center text-sm font-semibold text-gray-800";
+            quantityDisplay.textContent = quantity;
+
+            // Plus Button
+            const plusBtn = document.createElement("button");
+            plusBtn.type = "button";
+            plusBtn.textContent = "+";
+            plusBtn.className = "w-9 h-9 text-lg font-semibold text-gray-600 hover:bg-gray-100 transition";
+            plusBtn.dataset.action = "increase";
+            plusBtn.dataset.index = index;
+            plusBtn.setAttribute("aria-label", "Increase quantity");
+
+            quantityControls.append(minusBtn, quantityDisplay, plusBtn);
+
+            // Remove Button
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.textContent = "Remove";
+            removeBtn.className = "text-xs text-red-500 hover:text-red-700 font-medium";
+            removeBtn.dataset.action = "remove";
+            removeBtn.dataset.index = index;
+
+            actions.append(quantityControls, removeBtn);
+
+            row.append(details, actions);
+
+            cartContainer.append(row);
+
+        });
+
+        // Update order summary
+        subtotalElement.textContent = "Rs. " + total.toFixed(2);
+        totalElement.textContent = "Rs. " + total.toFixed(2);
+
+        // Update navbar cart badge
+        const badge = document.getElementById("cart-count");
+
+        if (badge) {
+            badge.textContent = totalQuantity;
+        }
     }
 
-    function updateNavbarBadge(count) {
-      const badge = document.getElementById("cart-count");
-      if (badge) badge.textContent = count;
-    }
+    // Handle quantity and remove buttons
+    cartContainer.addEventListener("click", function (event) {
 
-    // 4. Quantity Adjust & Item Deletion Delegator
-    itemsContainer.addEventListener("click", (e) => {
-      const target = e.target.closest("button");
-      if (!target) return;
+        const button = event.target.closest("[data-action]");
 
-      let cart = JSON.parse(localStorage.getItem("cart")) || [];
-      const index = target.dataset.index;
+        if (!button) return;
 
-      if (index === undefined) return;
+        const index = Number(button.dataset.index);
+        const action = button.dataset.action;
 
-      if (target.classList.contains("increase-qty")) {
-        cart[index].quantity += 1;
-      } else if (target.classList.contains("decrease-qty")) {
-        cart[index].quantity -= 1;
-        if (cart[index].quantity <= 0) cart.splice(index, 1);
-      } else if (target.classList.contains("remove-item")) {
-        cart.splice(index, 1);
-      }
+        if (!cart[index]) return;
 
-      localStorage.setItem("cart", JSON.stringify(cart));
-      renderCart();
+        switch (action) {
+
+            case "increase":
+                cart[index].quantity += 1;
+                break;
+
+            case "decrease":
+                cart[index].quantity -= 1;
+
+                // Remove item if quantity reaches zero
+                if (cart[index].quantity <= 0) {
+                    cart.splice(index, 1);
+                }
+                break;
+
+            case "remove":
+                cart.splice(index, 1);
+                break;
+
+        }
+
+        saveCart();
+
     });
 
-    // 5. Clear Entire Cart
-    if (clearCartBtn) {
-      clearCartBtn.addEventListener("click", () => {
-        if (confirm("Clear all items from your order?")) {
-          localStorage.removeItem("cart");
-          renderCart();
-        }
-      });
-    }
+    // Checkout
+    checkoutBtn.addEventListener("click", async function () {
 
-    // 6. Proceed to Checkout Trigger
-   if (checkoutBtn) {
-      checkoutBtn.addEventListener("click", async () => {
-        const cart = JSON.parse(localStorage.getItem("cart")) || [];
-        const storedTableId = localStorage.getItem("table_id") || "1";
+        if (cart.length === 0) return;
 
-        if (cart.length === 0) {
-          alert("Your cart is empty!");
-          return;
-        }
+        const menuCart = localStorage.getItem("menuCart") || "[]";
+        const table_id = localStorage.getItem("table_id");
 
-        // Disable button to prevent double-clicks
-        checkoutBtn.disabled = true;
-        checkoutBtn.textContent = "Processing Order...";
+        const formData = new FormData();
+        formData.append("menuCart", menuCart);
+        formData.append("table_id", table_id);
 
         try {
-          // Create a FormData object to send as form data
-          const formData = new FormData();
-          formData.append("table_id", storedTableId);
-          // Since cart is an array/object, we convert it to a string to send it via Form Data
-          formData.append("cart", JSON.stringify(cart));
+            const response = await fetch("/order/", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: formData
+            });
 
-          const response = await fetch("/order/", {
-            method: "POST",
-            headers: {
+            if (!response.ok) {
+                throw new Error("Order submission failed");
+            }
 
-              "X-CSRFToken": getCookie("csrftoken")
-            },
-            body: formData
-          });
-          
+            checkoutBtn.innerText = "Ordered"
+            checkoutBtn.disabled = true
+            const res_data = await response.json()
+            const existingOrders = JSON.parse(localStorage.getItem("orders")) || []
+            existingOrders.push(res_data.order_id)
 
-          if (response.ok) {
-            const res_data = await response.json();
 
-            alert(`Order successfully placed for Table ${storedTableId}!`);
-            
-            localStorage.removeItem("cart")
+            localStorage.setItem("orders", JSON.stringify(existingOrders))
+            localStorage.removeItem("menuCart")
 
-            
-            
+            window.location.href = "{% url 'menu-page' table_id %}"
 
-            window.location.href = "{% url 'menu_view' table_id %}"
-
-          } else {
-            alert("Error placing order: " + (res_data.error || "Unknown error"));
-            checkoutBtn.disabled = false;
-            checkoutBtn.textContent = "Proceed to Checkout";
-          }
         } catch (error) {
-          console.error("Network error:", error);
-          alert("Failed to connect to the server. Please try again.");
-          checkoutBtn.disabled = false;
-          checkoutBtn.textContent = "Proceed to Checkout";
+            console.error("Checkout error:", error);
+            alert("Unable to process your order. Please try again.");
         }
-      });
-    }
+    });
 
-    // CSRF cookie helper function
+    // Django CSRF helper
     function getCookie(name) {
-      let cookieValue = null;
-      if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-          const cookie = cookies[i].trim();
-          if (cookie.substring(0, name.length + 1) === (name + '=')) {
-            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-            break;
-          }
-        }
-      }
-      return cookieValue;
-    }
+        let cookieValue = null;
 
-    renderCart();
-  });
+        if (document.cookie) {
+            const cookies = document.cookie.split(";");
+
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+
+                if (cookie.startsWith(name + "=")) {
+                    cookieValue = decodeURIComponent(
+                        cookie.substring(name.length + 1)
+                    );
+                    break;
+                }
+            }
+        }
+
+        return cookieValue;
+    }
+    
+    // Sync changes from other tabs
+    window.addEventListener("storage", function (event) {
+
+        if (event.key === "menuCart") {
+
+            try {
+                cart = JSON.parse(event.newValue || "[]");
+
+                cart = cart.map(item => ({
+                    ...item,
+                    quantity: Math.max(1, parseInt(item.quantity, 10) || 1)
+                }));
+
+                renderCart();
+
+            } catch (error) {
+                console.error("Invalid cart data:", error);
+            }
+        }
+
+    });
+
+    // Initial render
+    saveCart();
+
+});
 </script>
 
 {% endblock content %}

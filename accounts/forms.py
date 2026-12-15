@@ -7,7 +7,6 @@ ALLOWED_EMAIL_DOMAINS = {
     'yahoo.com',
 }
 
-
 def validate_email_domain(value):
     domain = value.rsplit('@', 1)[-1].lower()
 
@@ -16,8 +15,8 @@ def validate_email_domain(value):
             'Please use a Gmail or Yahoo email address.',
             code='invalid_domain',
         )
-
-
+        
+        
 class SignupForm(forms.Form):
 
     email = forms.EmailField(

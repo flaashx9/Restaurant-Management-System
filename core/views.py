@@ -1,44 +1,42 @@
 from django.shortcuts import render, redirect
-from core.models import MenuItem, Order, OrderItem, Payment, Table
-import json, requests
+from .models import MenuItem, Order, OrderItem, Payment, Table
+import json
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from django.urls import reverse
+import requests
+from django.urls import reverse   
 from django.conf import settings
-from .services import LoyaltyPoint
-from accounts.models import Wallet
 from django.db import transaction
 
+
+
 def home_view(request):
-    return render(request, 'core/home.html')
+    # ...
+    return render(request, "core/home.html")
+
+
+def about_view(request):
+    return render(request, "core/about-us.html")
 
 
 def menu_view(request, table_id):
     menu_items = MenuItem.objects.all()
-
-    request.session["table_id"] = table_id
-
-
-    return render(request, 'core/hotel-menu.html', {
-        'menu_items':menu_items,
-        'table_id':table_id
-    })
-
-
-def cart_view(request):
-
-    table_id = request.session.get("table_id") 
-    if table_id is None:
-        tables = Table.objects.all()
-    else:
-        tables = []
     
-    return render(request, 'core/cart.html', {
-        "table_id" : table_id,
-        "tables" : tables,
+    request.session["table_id"] = table_id
+    
+    return render(request, "core/hotel-menu.html", {
+        'menu_items':menu_items,
+        'table_id': table_id
     })
-
+    
+    
+def cart_view(request):
+    table_id = request.session["table_id"]
+    
+    return render(request, "core/cart.html", {
+        'table_id': table_id
+    })
 
 
 def order_view(request):
@@ -113,14 +111,14 @@ def order_view(request):
         })
 
 def order_status_view(request, order_id):
-    order = Order.objects.get(id = order_id)
+    order = Order.objects.get(id=order_id)
 
     return JsonResponse({
         'order_id': order.id,
         'status': order.status,
         'status_display': order.get_status_display()
     })
-
+    
 
 def payment_view(request):
     if request.method == "POST":
@@ -129,31 +127,17 @@ def payment_view(request):
             order = Order.objects.get(pk=order_id)
         except Order.DoesNotExist:
             messages.error(request, "Payment initiation failed")
-            return redirect('order')
-
-        use_points = request.POST.get('use-points')
+            return redirect("order-page")
         
-        if use_points:
-            wallet = request.user.wallet
-            paisa = LoyaltyPoint.calculate_paisa(wallet.loyalty_points)
-            wallet.loyalty_points = 0
-            wallet.save()
-        else:
-            paisa = 0    
-        
-        # return
-
-
-
-        payment , created = Payment.objects.get_or_create(
+        payment, created = Payment.objects.get_or_create(
             order = order,
-            defaults = {
-                "amount" : order.total*100-paisa
+            defaults={
+                "amount": order.total*100
             }
         )
-
+        
         url = "https://dev.khalti.com/api/v2/epayment/initiate/"
-        return_url = request.build_absolute_uri(reverse('payment-confirm'))
+        return_url = request.build_absolute_uri(reverse('payment_confirm_view'))
 
         payload = json.dumps({
             "return_url": return_url,
@@ -176,10 +160,10 @@ def payment_view(request):
         data = response.json()
         payment.pidx = data.get('pidx')
         payment.save()
-
+        
         return redirect(data.get('payment_url'))
-
-
+        
+        
 def payment_confirm_view(request):
     url = "https://dev.khalti.com/api/v2/epayment/lookup/"
     payload = json.dumps({
@@ -205,17 +189,11 @@ def payment_confirm_view(request):
             payment.status = Payment.STATUS.COMPLETE
             payment.save()
             messages.success(request, "Payment success for order")
-            points = LoyaltyPoint.calculate(payment)
-            wallet, created = Wallet.objects.get_or_create(
-                user = request.user
-            )
-            wallet.loyalty_points += points
-            wallet.save()
-            messages.success(request, f"{points} Loyalty Points added to wallet")
-
         else:
-            messages.error(request, "Payment failed")
+            messages.success(request, "Payment failed")
             
              
-    return redirect("order")
+    return redirect("order-page")
+
+
     

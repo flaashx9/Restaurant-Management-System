@@ -6,8 +6,9 @@ class LoyaltyPoint:
  
     @staticmethod
     def calculate_paisa(points):
-        return int(points*LoyaltyPoint.POINTS_2_PAISA)   
-
+        return int(points*LoyaltyPoint.POINTS_2_PAISA)       
+    
+    
 
 def analyse_popular_items(days=1):
     from .models import OrderItem, MenuItem
@@ -16,7 +17,7 @@ def analyse_popular_items(days=1):
     from django.db.models import Sum
 
     date_from = timezone.now() - timedelta(days=days)
-    
+
     popular_item_ids = (
         OrderItem.objects
         .filter(order__created_at__gte=date_from)
