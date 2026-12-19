@@ -8,6 +8,7 @@ import requests
 from django.urls import reverse   
 from django.conf import settings
 from django.db import transaction
+from django.contrib.auth import get_user_model
 
 
 
@@ -31,11 +32,18 @@ def menu_view(request, table_id):
     })
     
     
+
 def cart_view(request):
-    table_id = request.session["table_id"]
+
+    table_id = request.session.get("table_id") 
+    if table_id is None:
+        tables = Table.objects.all()
+    else:
+        tables = []
     
-    return render(request, "core/cart.html", {
-        'table_id': table_id
+    return render(request, 'core/cart.html', {
+        "table_id" : table_id,
+        "tables" : tables,
     })
 
 

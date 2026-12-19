@@ -18,8 +18,9 @@ DEBUG = config('DEBUG', bool)
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
-    default="*",
-    cast=Csv()
+    default="*, 'mushroom-acclaim-decrease.ngrok-free.dev',",
+    cast=Csv(),
+  
 )
 
 
@@ -251,3 +252,9 @@ EMAIL_TIMEOUT = 10
 
 HOTEL_NAME="Yak Hotel"
 HOTEL_CONTACT="9800000000"
+
+CSRF_TRUSTED_ORIGINS = config(
+    "CSRF_TRUSTED_ORIGINS",
+    default="",
+    cast=Csv(),
+)

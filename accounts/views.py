@@ -110,7 +110,17 @@ def login_view(request):
     if request.method == "POST":
         email = request.POST.get('email')
         password = request.POST.get('password')
-        user = authenticate(username=email, password=password)
+        User = get_user_model()
+
+        try:
+            user_obj = User.objects.get(email__iexact=email)
+            user = authenticate(
+                request,
+                username=user_obj.get_username(),
+                password=password
+            )
+        except User.DoesNotExist:
+            user = None
         if user is None:
             messages.error(request, "Invalid credentials")
             return redirect("login-page")
